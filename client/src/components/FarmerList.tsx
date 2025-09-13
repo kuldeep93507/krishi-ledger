@@ -1,14 +1,27 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Users, Search, Edit, Trash2, Plus, Phone } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 
+interface Farmer {
+  id: string;
+  name: string;
+  mobile: string;
+  totalServices: number;
+  pendingAmount: number;
+  paidAmount: number;
+  status: string;
+}
+
 export default function FarmerList() {
   //todo: remove mock functionality
-  const [farmers] = useState([
+  const [farmers, setFarmers] = useState<Farmer[]>([
     {
       id: '1',
       name: 'राम कुमार',
@@ -48,6 +61,9 @@ export default function FarmerList() {
   ]);
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [editingFarmer, setEditingFarmer] = useState<Farmer | null>(null);
+  const [editFormData, setEditFormData] = useState({ name: '', mobile: '', status: '' });
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const filteredFarmers = farmers.filter(farmer => 
     farmer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -55,11 +71,34 @@ export default function FarmerList() {
   );
 
   const handleEdit = (farmerId: string) => {
-    console.log('Edit farmer:', farmerId);
+    const farmer = farmers.find(f => f.id === farmerId);
+    if (farmer) {
+      setEditingFarmer(farmer);
+      setEditFormData({
+        name: farmer.name,
+        mobile: farmer.mobile,
+        status: farmer.status
+      });
+      setIsEditDialogOpen(true);
+    }
+  };
+
+  const handleSaveEdit = () => {
+    if (editingFarmer) {
+      setFarmers(prev => prev.map(farmer => 
+        farmer.id === editingFarmer.id 
+          ? { ...farmer, ...editFormData }
+          : farmer
+      ));
+      setIsEditDialogOpen(false);
+      setEditingFarmer(null);
+      console.log('Farmer updated:', editingFarmer.id, editFormData);
+    }
   };
 
   const handleDelete = (farmerId: string) => {
-    console.log('Delete farmer:', farmerId);
+    setFarmers(prev => prev.filter(farmer => farmer.id !== farmerId));
+    console.log('Farmer deleted:', farmerId);
   };
 
   const handleCall = (mobile: string) => {
@@ -175,14 +214,35 @@ export default function FarmerList() {
                   >
                     <Edit className="w-3 h-3" />
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => handleDelete(farmer.id)}
-                    data-testid={`button-delete-${farmer.id}`}
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        data-testid={`button-delete-${farmer.id}`}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>किसान को डिलीट करें?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          क्या आप वाकई <strong>{farmer.name}</strong> को डिलीट करना चाहते हैं? 
+                          यह एक्शन को वापस नहीं किया जा सकता।
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>रद्द करें</AlertDialogCancel>
+                        <AlertDialogAction 
+                          onClick={() => handleDelete(farmer.id)}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          हां, डिलीट करें
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </CardContent>
@@ -199,6 +259,59 @@ export default function FarmerList() {
           </CardContent>
         </Card>
       )}
+
+      {/* Edit Farmer Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>किसान की जानकारी संपादित करें</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-name">नाम</Label>
+              <Input
+                id="edit-name"
+                value={editFormData.name}
+                onChange={(e) => setEditFormData(prev => ({...prev, name: e.target.value}))}
+                placeholder="किसान का नाम"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="edit-mobile">मोबाइल नंबर</Label>
+              <Input
+                id="edit-mobile"
+                value={editFormData.mobile}
+                onChange={(e) => setEditFormData(prev => ({...prev, mobile: e.target.value}))}
+                placeholder="9876543210"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="edit-status">स्थिति</Label>
+              <select
+                id="edit-status"
+                value={editFormData.status}
+                onChange={(e) => setEditFormData(prev => ({...prev, status: e.target.value}))}
+                className="w-full px-3 py-2 border border-input bg-background rounded-md"
+              >
+                <option value="सक्रिय">सक्रिय</option>
+                <option value="निष्क्रिय">निष्क्रिय</option>
+              </select>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              रद्द करें
+            </Button>
+            <Button onClick={handleSaveEdit}>
+              सेव करें
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
