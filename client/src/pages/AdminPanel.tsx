@@ -1,7 +1,7 @@
 import { Switch, Route, Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Tractor, Users, FileText, IndianRupee, Settings, LogOut } from "lucide-react";
+import { Tractor, Users, FileText, IndianRupee, Settings, LogOut, BarChart3 } from "lucide-react";
 import AdminDashboard from "@/components/AdminDashboard";
 import AddFarmerForm from "@/components/AddFarmerForm";
 import AddServiceForm from "@/components/AddServiceForm";
@@ -9,6 +9,7 @@ import FarmerList from "@/components/FarmerList";
 import FarmerProfile from "@/components/FarmerProfile";
 import ServiceEntries from "@/components/ServiceEntries";
 import InvoiceGenerator from "@/components/InvoiceGenerator";
+import MonthlyReports from "@/components/MonthlyReports";
 
 export default function AdminPanel() {
   const [location, setLocation] = useLocation();
@@ -21,7 +22,8 @@ export default function AdminPanel() {
     { path: '/add-farmer', icon: Users, label: 'नया किसान' },
     { path: '/add-service', icon: FileText, label: 'नई सेवा' },
     { path: '/entries', icon: FileText, label: 'सेवा एंट्री' },
-    { path: '/invoices', icon: IndianRupee, label: 'इनवॉइस' }
+    { path: '/invoices', icon: IndianRupee, label: 'इनवॉइस' },
+    { path: '/reports', icon: BarChart3, label: 'मासिक रिपोर्ट' }
   ];
 
   return (
@@ -107,6 +109,7 @@ export default function AdminPanel() {
           )} />
           <Route path="/admin/entries" component={ServiceEntries} />
           <Route path="/admin/invoices" component={InvoiceGenerator} />
+          <Route path="/admin/reports" component={MonthlyReports} />
           <Route path="/admin" component={AdminDashboard} />
         </Switch>
       </main>
