@@ -13,6 +13,7 @@ import { useState } from "react";
 interface Service {
   id: number;
   farmer: string;
+  mobile: string;
   serviceName: string;
   date: string;
   hours: number;
@@ -28,6 +29,7 @@ export default function ServiceEntries() {
     {
       id: 1,
       farmer: 'राम कुमार',
+      mobile: '9876543210',
       serviceName: 'खेत की जुताई',
       date: '2025-04-12',
       hours: 2,
@@ -39,6 +41,7 @@ export default function ServiceEntries() {
     {
       id: 2,
       farmer: 'श्याम सिंह',
+      mobile: '9123456789',
       serviceName: 'बीज बुआई',
       date: '2025-04-15',
       hours: 3,
@@ -50,6 +53,7 @@ export default function ServiceEntries() {
     {
       id: 3,
       farmer: 'गीता देवी',
+      mobile: '9988776655',
       serviceName: 'खाद का छिड़काव',
       date: '2025-04-20',
       hours: 1.5,
@@ -61,6 +65,7 @@ export default function ServiceEntries() {
     {
       id: 4,
       farmer: 'मोहन लाल',
+      mobile: '9555443322',
       serviceName: 'फसल की कटाई',
       date: '2025-04-25',
       hours: 4,
@@ -72,6 +77,7 @@ export default function ServiceEntries() {
     {
       id: 5,
       farmer: 'राम कुमार',
+      mobile: '9876543210',
       serviceName: 'थ्रेसिंग',
       date: '2025-04-28',
       hours: 2.5,
@@ -97,7 +103,8 @@ export default function ServiceEntries() {
 
   const filteredServices = services.filter(service => {
     const matchesSearch = service.farmer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         service.serviceName.toLowerCase().includes(searchTerm.toLowerCase());
+                         service.serviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         service.mobile.includes(searchTerm);
     const matchesStatus = statusFilter === 'सभी' || service.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -195,7 +202,7 @@ export default function ServiceEntries() {
             <div className="flex-1 relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="किसान का नाम या सेवा खोजें..."
+                placeholder="नाम, मोबाइल नंबर या सेवा खोजें..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -238,6 +245,7 @@ export default function ServiceEntries() {
                     <div>
                       <p className="text-muted-foreground">किसान</p>
                       <p className="font-medium" data-testid={`text-farmer-${service.id}`}>{service.farmer}</p>
+                      <p className="text-xs text-muted-foreground" data-testid={`text-mobile-${service.id}`}>{service.mobile}</p>
                     </div>
                     <div>
                       <p className="text-muted-foreground flex items-center gap-1">
