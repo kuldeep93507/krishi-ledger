@@ -1,0 +1,187 @@
+🌾 Pensiya Krishi Farm – Final Project Layout (2 Panel Version)
+📂 SYSTEM STRUCTURE OVERVIEW
+pgsql
+Copy
+Edit
+pensiya_krishi_farm/
+├── admin/
+│   ├── login.php
+│   ├── dashboard.php
+│   ├── add-kisaan.php
+│   ├── kisaan-list.php
+│   ├── add-entry.php
+│   ├── view-entries.php
+│   ├── invoices.php
+│   ├── upload-photo.php
+│   └── logout.php
+
+├── kisaan/
+│   ├── register.php
+│   ├── login.php
+│   ├── dashboard.php
+│   ├── services.php
+│   ├── invoices.php
+│   └── logout.php
+
+├── assets/
+│   ├── js/
+│   ├── css/
+│   └── images/
+
+├── uploads/
+│   └── kisaan_photos/
+
+├── sql/
+│   └── pensiya_farm.sql
+
+├── config/
+│   └── db.php
+
+└── README.md
+🧑‍💼 ADMIN PANEL (Tractor Owner)
+🔐 login.php
+Email + Password से secure login
+
+🏠 dashboard.php
+Admin को दिखते हैं:
+
+Total Kisaan
+
+Total सेवाएं
+
+Total बकाया
+
+Total Invoices
+➡ साथ में quick action buttons:
+
+➕ Add Kisaan
+
+➕ Add Entry
+
+📥 Generate Invoice
+
+🧾 View Entries
+
+👤 add-kisaan.php
+
+Field	
+Name	किसान का नाम
+Mobile	लॉगिन के लिए
+Password	Kisaan को देने के लिए
+➡ Submit → Kisaan Table में Save
+
+📋 kisaan-list.php
+सभी Kisaan की list
+
+Actions: Edit / Delete
+
+🧾 add-entry.php
+Select Kisaan (dropdown)
+
+सेवा नाम
+
+घंटे, रेट
+
+📅 तारीख: auto set (today)
+
+📸 फोटो अपलोड ➡ Save to services + photo goes to uploads/
+
+📂 view-entries.php
+सारे service records की table
+
+Filter by Kisaan name
+
+Actions: Edit / Delete
+
+🧾 invoices.php
+Kisaan चुनो → उसकी unpaid सेवाओं का auto bill बने
+
+Total ₹ shown
+
+“Generate Invoice” → PDF output/download
+
+👨‍🌾 KISAAN PANEL
+🔐 login.php + register.php
+मोबाइल नंबर से लॉगिन
+
+OTP या Password-based system (Demo = static OTP 1234)
+
+🏠 dashboard.php
+Summary Cards:
+
+Card	Value
+आपका बकाया	₹5000
+चुकाया गया	₹20,000
+सेवाएं	6
+इनवॉइस	3
+🔽 Expandable Service View
+yaml
+Copy
+Edit
+🚜 ट्रैक्टर सेवा — ❌ बकाया
+🗓 12 अप्रैल 2025
+⏱ घंटे: 2
+💵 ₹ प्रति घंटा: ₹500
+📦 कुल: ₹1000
+📸 खेत की फोटो
+🧾 invoices.php
+सभी इनवॉइस की लिस्ट
+
+“Download PDF” बटन
+
+📦 Database Table Structure
+sql
+Copy
+Edit
+kisaan(id, name, mobile, password)
+services(id, kisaan_id, service_name, hours, rate, total, status, photo, date)
+invoices(id, kisaan_id, total, date, status)
+admins(id, name, email, password)
+🎨 UI Design Flow
+
+Panel	रंग	Font	Layout
+Admin	Green-Grey	Hindi (Noto Sans)	Cards + Tables
+Kisaan	Soft Green + White	Clean Hindi	Cards + Expandable Blocks
+📱 Fully Responsive
+मोबाइल में Cards Stack हो जाते हैं
+
+Tables scrollable
+
+Buttons बड़े और tap-friendly
+
+Fonts बड़ी और readable (Devanagari optimized)
+
+🧠 Smart Touches
+✅ ऑटो डेट
+
+✅ Color-coded status (❌ लाल, ✅ हरा)
+
+✅ Secure Session Based Login
+
+✅ फोटो के साथ सेवा रिकॉर्डिंग
+
+☁ HOSTING READY
+Hostinger या Localhost पे काम करता है
+
+Upload फ़ोल्डर ready है (uploads/kisaan_photos/)
+
+DB config PHP से linked (config/db.php)
+
+📥 EXTRAS
+PDF Generator Ready (TCPDF/FPDF)
+
+Setup Guide Available (on request)
+
+WebView App build-able for Play Store
+
+🔚 FINAL: Features Checklist ✅
+
+Feature	Status
+Add Kisaan	✅
+Add Entry + Photo	✅
+Auto Date	✅
+PDF Invoice	✅
+Expandable सेवा लिस्ट	✅
+Secure Login	✅
+Mobile Friendly	✅
+Hosting Compatible	✅
