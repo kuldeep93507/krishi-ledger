@@ -13,18 +13,22 @@ export default function AdminDashboard() {
 
   const handleAddFarmer = () => {
     console.log('Add Farmer clicked');
+    window.location.href = '/admin/add-farmer';
   };
 
   const handleAddService = () => {
     console.log('Add Service clicked');
+    window.location.href = '/admin/add-service';
   };
 
   const handleViewEntries = () => {
     console.log('View Entries clicked');
+    window.location.href = '/admin/entries';
   };
 
   const handleGenerateInvoice = () => {
     console.log('Generate Invoice clicked');
+    window.location.href = '/admin/invoices';
   };
 
   return (

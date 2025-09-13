@@ -1,0 +1,193 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Users, Search, Edit, Trash2, Plus, Phone } from "lucide-react";
+import { useState } from "react";
+
+export default function FarmerList() {
+  //todo: remove mock functionality
+  const [farmers] = useState([
+    {
+      id: '1',
+      name: 'राम कुमार',
+      mobile: '9876543210',
+      totalServices: 12,
+      pendingAmount: 2500,
+      paidAmount: 15000,
+      status: 'सक्रिय'
+    },
+    {
+      id: '2',
+      name: 'श्याम सिंह',
+      mobile: '8765432109',
+      totalServices: 8,
+      pendingAmount: 1200,
+      paidAmount: 8000,
+      status: 'सक्रिय'
+    },
+    {
+      id: '3',
+      name: 'गीता देवी',
+      mobile: '7654321098',
+      totalServices: 15,
+      pendingAmount: 0,
+      paidAmount: 22500,
+      status: 'सक्रिय'
+    },
+    {
+      id: '4',
+      name: 'मोहन लाल',
+      mobile: '6543210987',
+      totalServices: 5,
+      pendingAmount: 3200,
+      paidAmount: 4000,
+      status: 'सक्रिय'
+    }
+  ]);
+
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredFarmers = farmers.filter(farmer => 
+    farmer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    farmer.mobile.includes(searchTerm)
+  );
+
+  const handleEdit = (farmerId: string) => {
+    console.log('Edit farmer:', farmerId);
+  };
+
+  const handleDelete = (farmerId: string) => {
+    console.log('Delete farmer:', farmerId);
+  };
+
+  const handleCall = (mobile: string) => {
+    console.log('Calling:', mobile);
+  };
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">किसान सूची</h1>
+          <p className="text-muted-foreground">सभी रजिस्टर्ड किसानों की जानकारी</p>
+        </div>
+        <Button asChild data-testid="button-add-farmer">
+          <a href="/admin/add-farmer">
+            <Plus className="w-4 h-4 mr-2" />
+            नया किसान जोड़ें
+          </a>
+        </Button>
+      </div>
+
+      {/* Search and Filter */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center gap-4">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="किसान का नाम या मोबाइल नंबर खोजें..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+                data-testid="input-search-farmer"
+              />
+            </div>
+            <Badge variant="outline" className="text-sm">
+              {filteredFarmers.length} किसान
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Farmers Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredFarmers.map((farmer) => (
+          <Card key={farmer.id} className="hover-elevate">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                    <Users className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg" data-testid={`text-farmer-name-${farmer.id}`}>{farmer.name}</CardTitle>
+                    <p className="text-sm text-muted-foreground flex items-center gap-1">
+                      <Phone className="w-3 h-3" />
+                      {farmer.mobile}
+                    </p>
+                  </div>
+                </div>
+                <Badge 
+                  variant={farmer.status === 'सक्रिय' ? 'default' : 'secondary'}
+                  data-testid={`badge-status-${farmer.id}`}
+                >
+                  {farmer.status}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">कुल सेवाएं</p>
+                    <p className="font-semibold" data-testid={`text-services-${farmer.id}`}>{farmer.totalServices}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">बकाया राशि</p>
+                    <p className="font-semibold text-destructive" data-testid={`text-pending-${farmer.id}`}>₹{farmer.pendingAmount.toLocaleString('hi-IN')}</p>
+                  </div>
+                </div>
+                
+                <div className="text-sm">
+                  <p className="text-muted-foreground">चुकाई गई राशि</p>
+                  <p className="font-semibold text-green-600" data-testid={`text-paid-${farmer.id}`}>₹{farmer.paidAmount.toLocaleString('hi-IN')}</p>
+                </div>
+                
+                <div className="flex gap-2 pt-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1" 
+                    onClick={() => handleCall(farmer.mobile)}
+                    data-testid={`button-call-${farmer.id}`}
+                  >
+                    <Phone className="w-3 h-3 mr-1" />
+                    कॉल
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => handleEdit(farmer.id)}
+                    data-testid={`button-edit-${farmer.id}`}
+                  >
+                    <Edit className="w-3 h-3" />
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => handleDelete(farmer.id)}
+                    data-testid={`button-delete-${farmer.id}`}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      
+      {filteredFarmers.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-12">
+            <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">कोई किसान नहीं मिला</h3>
+            <p className="text-muted-foreground mb-4">खोज की शर्तों को बदलने का प्रयास करें</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

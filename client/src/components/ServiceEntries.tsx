@@ -1,0 +1,254 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Tractor, Search, Filter, Edit, Trash2, Plus, Calendar, Clock, IndianRupee } from "lucide-react";
+import { useState } from "react";
+
+export default function ServiceEntries() {
+  //todo: remove mock functionality
+  const [services] = useState([
+    {
+      id: 1,
+      farmer: 'राम कुमार',
+      serviceName: 'खेत की जुताई',
+      date: '2025-04-12',
+      hours: 2,
+      rate: 500,
+      total: 1000,
+      status: 'बकाया',
+      photo: 'field-plowing.jpg'
+    },
+    {
+      id: 2,
+      farmer: 'श्याम सिंह',
+      serviceName: 'बीज बुआई',
+      date: '2025-04-15',
+      hours: 3,
+      rate: 400,
+      total: 1200,
+      status: 'भुगतान हो गया',
+      photo: 'seeding.jpg'
+    },
+    {
+      id: 3,
+      farmer: 'गीता देवी',
+      serviceName: 'खाद का छिड़काव',
+      date: '2025-04-20',
+      hours: 1.5,
+      rate: 600,
+      total: 900,
+      status: 'बकाया',
+      photo: 'fertilizer.jpg'
+    },
+    {
+      id: 4,
+      farmer: 'मोहन लाल',
+      serviceName: 'फसल की कटाई',
+      date: '2025-04-25',
+      hours: 4,
+      rate: 450,
+      total: 1800,
+      status: 'भुगतान हो गया',
+      photo: 'harvesting.jpg'
+    },
+    {
+      id: 5,
+      farmer: 'राम कुमार',
+      serviceName: 'थ्रेसिंग',
+      date: '2025-04-28',
+      hours: 2.5,
+      rate: 550,
+      total: 1375,
+      status: 'बकाया',
+      photo: 'threshing.jpg'
+    }
+  ]);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('सभी');
+
+  const filteredServices = services.filter(service => {
+    const matchesSearch = service.farmer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         service.serviceName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'सभी' || service.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalPending = services.filter(s => s.status === 'बकाया').reduce((sum, s) => sum + s.total, 0);
+  const totalPaid = services.filter(s => s.status === 'भुगतान हो गया').reduce((sum, s) => sum + s.total, 0);
+
+  const handleEdit = (serviceId: number) => {
+    console.log('Edit service:', serviceId);
+  };
+
+  const handleDelete = (serviceId: number) => {
+    console.log('Delete service:', serviceId);
+  };
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">सेवा एंट्री</h1>
+          <p className="text-muted-foreground">सभी सेवा रिकॉर्ड की सूची</p>
+        </div>
+        <Button asChild data-testid="button-add-service">
+          <a href="/admin/add-service">
+            <Plus className="w-4 h-4 mr-2" />
+            नई सेवा जोड़ें
+          </a>
+        </Button>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">कुल सेवाएं</CardTitle>
+            <Tractor className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold" data-testid="text-total-services">{services.length}</div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">बकाया राशि</CardTitle>
+            <IndianRupee className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-destructive" data-testid="text-pending-total">₹{totalPending.toLocaleString('hi-IN')}</div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">चुकाई गई राशि</CardTitle>
+            <IndianRupee className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600" data-testid="text-paid-total">₹{totalPaid.toLocaleString('hi-IN')}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search and Filters */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="किसान का नाम या सेवा खोजें..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+                data-testid="input-search-service"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full md:w-48" data-testid="select-status-filter">
+                <Filter className="w-4 h-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="सभी">सभी स्थितियां</SelectItem>
+                <SelectItem value="बकाया">बकाया</SelectItem>
+                <SelectItem value="भुगतान हो गया">भुगतान हो गया</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Services List */}
+      <div className="space-y-4">
+        {filteredServices.map((service) => (
+          <Card key={service.id} className="hover-elevate">
+            <CardContent className="p-4">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-lg" data-testid={`text-service-name-${service.id}`}>{service.serviceName}</h3>
+                    <Badge 
+                      variant={service.status === 'भुगतान हो गया' ? 'default' : 'destructive'}
+                      data-testid={`badge-status-${service.id}`}
+                    >
+                      {service.status === 'भुगतान हो गया' ? '✓' : '✗'} {service.status}
+                    </Badge>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">किसान</p>
+                      <p className="font-medium" data-testid={`text-farmer-${service.id}`}>{service.farmer}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground flex items-center gap-1">
+                        <Calendar className="w-3 h-3" /> तारीख
+                      </p>
+                      <p className="font-medium" data-testid={`text-date-${service.id}`}>
+                        {new Date(service.date).toLocaleDateString('hi-IN')}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> घंटे
+                      </p>
+                      <p className="font-medium" data-testid={`text-hours-${service.id}`}>{service.hours} घंटे</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground flex items-center gap-1">
+                        <IndianRupee className="w-3 h-3" /> दर
+                      </p>
+                      <p className="font-medium" data-testid={`text-rate-${service.id}`}>₹{service.rate}/घंटा</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="flex flex-col justify-between items-end gap-2">
+                  <div className="text-right">
+                    <p className="text-sm text-muted-foreground">कुल राशि</p>
+                    <p className="text-2xl font-bold" data-testid={`text-total-${service.id}`}>₹{service.total}</p>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => handleEdit(service.id)}
+                      data-testid={`button-edit-${service.id}`}
+                    >
+                      <Edit className="w-3 h-3" />
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => handleDelete(service.id)}
+                      data-testid={`button-delete-${service.id}`}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      
+      {filteredServices.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-12">
+            <Tractor className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">कोई सेवा रिकॉर्ड नहीं मिला</h3>
+            <p className="text-muted-foreground mb-4">खोज की शर्तों को बदलने का प्रयास करें</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
