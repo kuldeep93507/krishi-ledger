@@ -1,14 +1,30 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Tractor, Search, Filter, Edit, Trash2, Plus, Calendar, Clock, IndianRupee } from "lucide-react";
 import { useState } from "react";
 
+interface Service {
+  id: number;
+  farmer: string;
+  serviceName: string;
+  date: string;
+  hours: number;
+  rate: number;
+  total: number;
+  status: string;
+  photo: string;
+}
+
 export default function ServiceEntries() {
   //todo: remove mock functionality
-  const [services] = useState([
+  const [services, setServices] = useState<Service[]>([
     {
       id: 1,
       farmer: 'राम कुमार',
@@ -68,6 +84,16 @@ export default function ServiceEntries() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('सभी');
+  const [editingService, setEditingService] = useState<Service | null>(null);
+  const [editFormData, setEditFormData] = useState({
+    farmer: '',
+    serviceName: '',
+    date: '',
+    hours: 0,
+    rate: 0,
+    status: ''
+  });
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const filteredServices = services.filter(service => {
     const matchesSearch = service.farmer.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -80,11 +106,38 @@ export default function ServiceEntries() {
   const totalPaid = services.filter(s => s.status === 'भुगतान हो गया').reduce((sum, s) => sum + s.total, 0);
 
   const handleEdit = (serviceId: number) => {
-    console.log('Edit service:', serviceId);
+    const service = services.find(s => s.id === serviceId);
+    if (service) {
+      setEditingService(service);
+      setEditFormData({
+        farmer: service.farmer,
+        serviceName: service.serviceName,
+        date: service.date,
+        hours: service.hours,
+        rate: service.rate,
+        status: service.status
+      });
+      setIsEditDialogOpen(true);
+    }
+  };
+
+  const handleSaveEdit = () => {
+    if (editingService) {
+      const updatedTotal = editFormData.hours * editFormData.rate;
+      setServices(prev => prev.map(service => 
+        service.id === editingService.id 
+          ? { ...service, ...editFormData, total: updatedTotal }
+          : service
+      ));
+      setIsEditDialogOpen(false);
+      setEditingService(null);
+      console.log('Service updated:', editingService.id, editFormData);
+    }
   };
 
   const handleDelete = (serviceId: number) => {
-    console.log('Delete service:', serviceId);
+    setServices(prev => prev.filter(service => service.id !== serviceId));
+    console.log('Service deleted:', serviceId);
   };
 
   return (
@@ -224,14 +277,35 @@ export default function ServiceEntries() {
                     >
                       <Edit className="w-3 h-3" />
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => handleDelete(service.id)}
-                      data-testid={`button-delete-${service.id}`}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          data-testid={`button-delete-${service.id}`}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>सेवा रिकॉर्ड डिलीट करें?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            क्या आप वाकई <strong>{service.farmer}</strong> के लिए <strong>{service.serviceName}</strong> 
+                            सेवा रिकॉर्ड को डिलीट करना चाहते हैं? यह एक्शन को वापस नहीं किया जा सकता।
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>रद्द करें</AlertDialogCancel>
+                          <AlertDialogAction 
+                            onClick={() => handleDelete(service.id)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            हां, डिलीट करें
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               </div>
@@ -249,6 +323,110 @@ export default function ServiceEntries() {
           </CardContent>
         </Card>
       )}
+
+      {/* Edit Service Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>सेवा रिकॉर्ड संपादित करें</DialogTitle>
+            <DialogDescription>
+              सेवा की जानकारी को अपडेट करें। सभी फ़ील्ड भरना आवश्यक है।
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-farmer">किसान का नाम</Label>
+                <Input
+                  id="edit-farmer"
+                  value={editFormData.farmer}
+                  onChange={(e) => setEditFormData(prev => ({...prev, farmer: e.target.value}))}
+                  placeholder="किसान का नाम"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="edit-service-name">सेवा का नाम</Label>
+                <Input
+                  id="edit-service-name"
+                  value={editFormData.serviceName}
+                  onChange={(e) => setEditFormData(prev => ({...prev, serviceName: e.target.value}))}
+                  placeholder="सेवा का नाम"
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-date">तारीख</Label>
+                <Input
+                  id="edit-date"
+                  type="date"
+                  value={editFormData.date}
+                  onChange={(e) => setEditFormData(prev => ({...prev, date: e.target.value}))}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="edit-hours">घंटे</Label>
+                <Input
+                  id="edit-hours"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={editFormData.hours}
+                  onChange={(e) => setEditFormData(prev => ({...prev, hours: parseFloat(e.target.value) || 0}))}
+                  placeholder="घंटे"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="edit-rate">दर (₹/घंटा)</Label>
+                <Input
+                  id="edit-rate"
+                  type="number"
+                  min="0"
+                  value={editFormData.rate}
+                  onChange={(e) => setEditFormData(prev => ({...prev, rate: parseInt(e.target.value) || 0}))}
+                  placeholder="दर प्रति घंटा"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="edit-status">स्थिति</Label>
+              <Select value={editFormData.status} onValueChange={(value) => setEditFormData(prev => ({...prev, status: value}))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="स्थिति चुनें" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="बकाया">बकाया</SelectItem>
+                  <SelectItem value="भुगतान हो गया">भुगतान हो गया</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            {editFormData.hours > 0 && editFormData.rate > 0 && (
+              <div className="p-4 bg-muted rounded-md">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">कुल राशि:</span>
+                  <span className="text-lg font-bold">₹{(editFormData.hours * editFormData.rate).toLocaleString('hi-IN')}</span>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              रद्द करें
+            </Button>
+            <Button onClick={handleSaveEdit}>
+              सेव करें
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
