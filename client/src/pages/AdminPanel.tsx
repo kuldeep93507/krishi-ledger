@@ -6,11 +6,12 @@ import AdminDashboard from "@/components/AdminDashboard";
 import AddFarmerForm from "@/components/AddFarmerForm";
 import AddServiceForm from "@/components/AddServiceForm";
 import FarmerList from "@/components/FarmerList";
+import FarmerProfile from "@/components/FarmerProfile";
 import ServiceEntries from "@/components/ServiceEntries";
 import InvoiceGenerator from "@/components/InvoiceGenerator";
 
 export default function AdminPanel() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   
   const currentPage = location.replace('/admin', '') || '/dashboard';
   
@@ -79,21 +80,28 @@ export default function AdminPanel() {
         <Switch>
           <Route path="/admin/dashboard" component={AdminDashboard} />
           <Route path="/admin/farmers" component={FarmerList} />
+          <Route path="/admin/farmer/:id">
+            {(params) => (
+              <FarmerProfile 
+                farmerId={params.id}
+              />
+            )}
+          </Route>
           <Route path="/admin/add-farmer" component={() => (
             <AddFarmerForm 
-              onBack={() => window.location.href = '/admin/farmers'}
+              onBack={() => setLocation('/admin/farmers')}
               onSave={(farmer) => {
                 console.log('Farmer saved:', farmer);
-                window.location.href = '/admin/farmers';
+                setLocation('/admin/farmers');
               }}
             />
           )} />
           <Route path="/admin/add-service" component={() => (
             <AddServiceForm 
-              onBack={() => window.location.href = '/admin/entries'}
+              onBack={() => setLocation('/admin/entries')}
               onSave={(service) => {
                 console.log('Service saved:', service);
-                window.location.href = '/admin/entries';
+                setLocation('/admin/entries');
               }}
             />
           )} />

@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Users, Search, Edit, Trash2, Plus, Phone } from "lucide-react";
 import { useState } from "react";
+import { Link } from "wouter";
 
 export default function FarmerList() {
   //todo: remove mock functionality
@@ -73,10 +74,10 @@ export default function FarmerList() {
           <p className="text-muted-foreground">सभी रजिस्टर्ड किसानों की जानकारी</p>
         </div>
         <Button asChild data-testid="button-add-farmer">
-          <a href="/admin/add-farmer">
+          <Link href="/admin/add-farmer">
             <Plus className="w-4 h-4 mr-2" />
             नया किसान जोड़ें
-          </a>
+          </Link>
         </Button>
       </div>
 
@@ -147,14 +148,24 @@ export default function FarmerList() {
                 
                 <div className="flex gap-2 pt-2">
                   <Button 
-                    variant="outline" 
+                    variant="default" 
                     size="sm" 
                     className="flex-1" 
+                    asChild
+                    data-testid={`button-view-${farmer.id}`}
+                  >
+                    <Link href={`/admin/farmer/${farmer.id}`}>
+                      <Users className="w-3 h-3 mr-1" />
+                      देखें
+                    </Link>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
                     onClick={() => handleCall(farmer.mobile)}
                     data-testid={`button-call-${farmer.id}`}
                   >
-                    <Phone className="w-3 h-3 mr-1" />
-                    कॉल
+                    <Phone className="w-3 h-3" />
                   </Button>
                   <Button 
                     variant="outline" 
